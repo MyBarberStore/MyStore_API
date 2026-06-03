@@ -141,4 +141,34 @@ public class InvoiceController {
         headers.setContentDispositionFormData("filename", "informe-" + id + ".pdf");
         return new ResponseEntity<>(pdfContent, headers, HttpStatus.OK);
     }
+
+    /**
+     * ENDPOINT PARA DESCARGAR EL REPORTE DE FACTURACIÓN DEL DÍA ACTUAL
+     * URL: GET /api/invoices/report/daily
+     */
+    @GetMapping("/report/daily")
+    public ResponseEntity<byte[]> getDailyReportPdf() {
+        try {
+            // 1. Llamamos al servicio para generar el array de bytes del PDF
+            byte[] pdfContents = pdfService.generateDailyReport();
+
+            // 2. Configuramos las cabeceras HTTP para la descarga del archivo
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_PDF);
+
+            // Definimos el nombre del archivo adjunto con la fecha de hoy (ej: reporte-2026-06-03.pdf)
+            String filename = "reporte-" + LocalDate.now() + ".pdf";
+            headers.setContentDispositionFormData("attachment", filename);
+
+            // Evitamos que el navegador guarde el PDF en caché para asegurar datos siempre frescos
+            headers.setCacheControl("must-revalidate, post-check=0, pre-check=0");
+
+            // 3. Retornamos el PDF con un estado HTTP 200 OK
+            return new ResponseEntity<>(pdfContents, headers, HttpStatus.OK);
+
+        } catch (Exception e) {
+            // Si ocurre algún fallo imprevisto, devolvemos un error interno 500
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
 }

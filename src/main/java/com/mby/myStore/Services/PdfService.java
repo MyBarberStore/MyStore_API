@@ -199,6 +199,87 @@ public class PdfService {
         return out.toByteArray();
     }
 
+    /**
+     * GENERA EL REPORTE DE FACTURACIÓN DEL DÍA ACTUAL
+     */
+    public byte[] generateDailyReport() {
+        LocalDate today = LocalDate.now();
+        List<Invoice> invoices = invoiceRepository.findByDate(today);
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Document document = new Document(PageSize.A4.rotate(), 36, 36, 36, 36);
+        PdfWriter.getInstance(document, out);
+        document.open();
+
+        // 1. TÍTULO DEL REPORTE DIARIO
+        Paragraph t = new Paragraph("CIERRE DE CAJA Y FACTURACIÓN DIARIA", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, DARK_BLUE));
+        t.setAlignment(Element.ALIGN_CENTER);
+        document.add(t);
+
+        // Formatear la fecha actual de forma limpia (YYYY-MM-DD)
+        Paragraph st = new Paragraph("Fecha: " + today, NORMAL_FONT);
+        st.setAlignment(Element.ALIGN_CENTER);
+        document.add(st);
+        document.add(new Paragraph(" "));
+
+        // 2. TABLA DE REGISTROS (6 Columnas consistentes con el diseño mensual)
+        PdfPTable table = new PdfPTable(6);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{1.5f, 2.2f, 2.5f, 1.2f, 1.2f, 1.2f});
+
+        // Encabezados con estilo corporativo naranja
+        String[] headers = {"Nº Factura", "Cliente", "Servicio u Operación", "Base Imp.", "IVA (21%)", "Total"};
+        for (String h : headers) {
+            PdfPCell cell = new PdfPCell(new Paragraph(h, HEADER_FONT));
+            cell.setBackgroundColor(BRAND_ORANGE);
+            cell.setBorderColor(BRAND_ORANGE);
+            cell.setPadding(8);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            table.addCell(cell);
+        }
+
+        // 3. ITERACIÓN Y CÁLCULO DE TOTALES
+        double tBase = 0, tIva = 0, tTotal = 0;
+
+        for (Invoice inv : invoices) {
+            double val = inv.getPrice().doubleValue();
+            double base = val / 1.21;
+            double iva = val - base;
+
+            tBase += base;
+            tIva += iva;
+            tTotal += val;
+
+            // Filas con la línea sutil inferior gris
+            table.addCell(createBorderBottomCell(inv.getInvoiceNumber(), NORMAL_FONT, Element.ALIGN_CENTER));
+            table.addCell(createBorderBottomCell(inv.getClientName(), NORMAL_FONT, Element.ALIGN_LEFT));
+            table.addCell(createBorderBottomCell(inv.getServiceName(), NORMAL_FONT, Element.ALIGN_LEFT));
+            table.addCell(createBorderBottomCell(String.format("%.2f€", base), NORMAL_FONT, Element.ALIGN_RIGHT));
+            table.addCell(createBorderBottomCell(String.format("%.2f€", iva), NORMAL_FONT, Element.ALIGN_RIGHT));
+            table.addCell(createBorderBottomCell(String.format("%.2f€", val), NORMAL_FONT, Element.ALIGN_RIGHT));
+        }
+        document.add(table);
+
+        // 4. RESUMEN DE CIERRE EN LA ESQUINA INFERIOR DERECHA
+        document.add(new Paragraph(" "));
+        PdfPTable summary = new PdfPTable(2);
+        summary.setWidthPercentage(35);
+        summary.setHorizontalAlignment(Element.ALIGN_RIGHT);
+
+        addSummaryRow(summary, "Total Base Día:", String.format("%.2f €", tBase));
+        addSummaryRow(summary, "Total IVA Día:", String.format("%.2f €", tIva));
+
+        // Fila final destacada en negrita
+        summary.addCell(createSimpleCell("TOTAL RECAUDADO:", BOLD_FONT, Element.ALIGN_LEFT));
+        summary.addCell(createSimpleCell(String.format("%.2f €", tTotal), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, BRAND_ORANGE), Element.ALIGN_RIGHT));
+
+        document.add(summary);
+
+        document.close();
+        return out.toByteArray();
+    }
+
+
     // --- HELPERS (Métodos de ayuda para no repetir código) ---
 
     private PdfPCell createSimpleCell(String text, Font font, int align) {

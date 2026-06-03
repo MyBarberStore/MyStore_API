@@ -41,7 +41,7 @@ import static org.mockito.Mockito.*;
         @Mock
         private AppointmentService appointmentService;
         @Mock
-        private AppointmentRepository appointmentRepository; // Inyectado por consistencia técnica con el servicio
+        private AppointmentRepository appointmentRepository;
 
         @InjectMocks
         private AbsencesService absencesService;
