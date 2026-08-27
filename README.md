@@ -19,14 +19,9 @@ El sistema se divide en tres pilares funcionales que cubren todas las necesidade
 * **Consulta de Disponibilidad:** Endpoint especializado que calcula los tramos horarios libres filtrando por barbero y fecha.
 * **Control de Agenda:** El administrador dispone de una visión global de las appointments para optimizar los tiempos de sus empleados.
 
-### 2. Módulo de Venta y Retail (E-commerce)
-* **Catálogo de Productos:** Gestión completa de productos (ceras, aceites, herramientas) con control de stock en tiempo real.
-* **Carrito de Compra:** Flujo de compra integrado que permite al user adquirir productos junto a su appointment o de forma independiente.
-* **Pasarela de Pagos Segura:** Integración con la API de **Stripe** para procesar cobros con tarjeta mediante *Payment Intents*, garantizando seguridad PCI DSS.
 
-### 3. Administración y Control de Negocio
-* **Gestión de Personal:** CRUD completo de barberos, incluyendo su estado (activo/inactivo) y especialidades.
-* **Control de Inventario:** Alertas de stock y actualización de precios centralizada desde el panel administrativo.
+### 2. Administración y Control de Negocio
+* **Gestión de Personal:** CRUD completo de barberos, y  gestión de bajas laborales.
 * **Reportes de Facturación:** Visualización de ingresos totales derivados tanto de servicios (appointments) como de ventas directas de productos.
 
 ---
