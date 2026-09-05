@@ -43,6 +43,9 @@ public class AppointmentService {
     @Autowired
     private BusinessShiftRepository businessShiftRepository;
 
+    @Autowired
+    private NotificationService notificationService;
+
     /**
      * Registra una nueva cita calculando automáticamente la duración y validando disponibilidad.
      * @param dto Objeto con los datos de la reserva (Fecha, Hora Inicio, IDs de relaciones).
@@ -245,7 +248,14 @@ public class AppointmentService {
         Appointment appointment = appointmentRepository.getById(id);
         if (appointment != null && appointment.getStatus() == AppoStatus.CONFIRMED) {
             appointment.setStatus(AppoStatus.CANCELLED);
+
             appointmentRepository.save(appointment);
+            notificationService.sendDirectNotification(
+                    appointment.getUser().getId(),
+                    "Cita Cancelada",
+                    "Tu cita con fecha " + appointment.getDate() + " ha sido cancelada por el administrador. Por favor, solicite una nueva cita",
+                    NotificationType.CANCELACION
+            );
         }else{
             throw new DateNotValidException("No se pueden cancelar la cita");
         }
