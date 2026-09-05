@@ -3,6 +3,7 @@ package com.mby.myStore.Controllers;
 import com.mby.myStore.DTO.LoginRequest;
 import com.mby.myStore.DTO.LoginResponse;
 import com.mby.myStore.DTO.UserResponse;
+import com.mby.myStore.Model.Role;
 import com.mby.myStore.Model.User;
 import com.mby.myStore.Security.JwtService;
 import com.mby.myStore.Services.UserService;
@@ -58,12 +59,20 @@ public class AuthController {
     })
     @PostMapping("/register")
     public ResponseEntity<LoginResponse> registrarCliente(@RequestBody User user) {
-        user.setPassword(HashPsw.hashPassword(user.getPassword())); //hash de password
-        // Guardamos el cliente usando el servicio que ya tienes
-        userService.addUser(user);
+
+        User newUser = new User();
+        newUser.setEmail(user.getEmail());
+        newUser.setName(user.getName());
+        newUser.setTelNumber(user.getTelNumber());
+
+        //El backend decide el rol, nunca el cliente
+        newUser.setRole(Role.CUSTOMER);
+
+        newUser.setPassword(HashPsw.hashPassword(user.getPassword())); //hash de password
+        userService.addUser(newUser);
         //generar el token directamente para que
         //tras registrarse entre automáticamente a la App
-        UserResponse userdto = userService.entityToDTO(user);
+        UserResponse userdto = userService.entityToDTO(newUser);
         String token = jwtService.generateToken(userdto);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(new LoginResponse(token, userdto));
