@@ -66,7 +66,7 @@ public class AuthController {
         newUser.setTelNumber(user.getTelNumber());
 
         //El backend decide el rol, nunca el cliente
-        //newUser.setRole(Role.CUSTOMER);
+        newUser.setRole(Role.CUSTOMER);
 
         newUser.setPassword(HashPsw.hashPassword(user.getPassword())); //hash de password
         userService.addUser(newUser);
