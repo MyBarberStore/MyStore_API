@@ -3,6 +3,7 @@ package com.mby.myStore.Security;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -35,6 +36,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Endpoints de autenticación y Swagger son públicos
                         .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
                         // Ejemplo de ruta protegida solo para ADMIN
@@ -60,10 +62,11 @@ public class SecurityConfig {
 
         // 1. Orígenes permitidos
         configuration.setAllowedOrigins(List.of(
+                "http://localhost:8080",
                 "http://localhost:4200",   // Angular
                 "http://10.0.2.2:8080", //android
-                "https://my-barber-store-admin-web.vercel.app",
-                "https://mystoreapi-production-6618.up.railway.app/swagger-ui/index.html"//swagger
+                "https://my-barber-store-admin-web.vercel.app"
+
 
         ));
 

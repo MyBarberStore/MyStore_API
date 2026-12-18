@@ -1,0 +1,15 @@
+# Etapa 1: Compilar el proyecto con Maven
+FROM maven:3.9.6-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+# Etapa 2: Imagen ligera para ejecutar la API
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+
+# Render asigna el puerto dinámicamente y tiene 512MB de RAM en el plan Free
+EXPOSE 8080
+ENTRYPOINT ["java", "-Xmx384m", "-Xms256m", "-jar", "app.jar"]

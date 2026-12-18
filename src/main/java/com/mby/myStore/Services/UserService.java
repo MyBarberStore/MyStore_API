@@ -54,6 +54,7 @@ public class UserService {
         if (userRepository.existsByEmail(user.getEmail())){
             throw new DuplicateRecordException("el email introducido ya existe " + user.getId());
         }
+        user.setRole(Role.CUSTOMER);
         userRepository.save(user);
     }
 
